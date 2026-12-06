@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found">
+  <section class="nf">
+    <p class="kicker">404</p>
+    <h1>This page doesn't exist.</h1>
+    <p class="lede">It may have moved. The work is all in one place.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="/work/">See the work</a>
+      <a class="btn btn-line" href="/">Home</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding: 96px 0 40px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); margin-bottom: 14px; }
+  .lede { font-size: 20px; color: var(--ink-soft); margin: 0 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

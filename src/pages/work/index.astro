@@ -1,13 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-import { playLink } from '../../lib/entries';
+import { playLink, shownEntries, caseStudyHref } from '../../lib/entries';
 
 // Archive (build step 8): every entry in one list, filtered by type.
 // Without JavaScript the full list shows and the filter buttons stay hidden.
 // /work/?type=artifact,skill is the Lab preset used by the nav.
 const typeOrder = { project: 0, artifact: 1, skill: 2, story: 3 } as const;
-const entries = (await getCollection('entries')).sort(
+const entries = (await shownEntries()).sort(
   (a, b) => typeOrder[a.data.type] - typeOrder[b.data.type] || a.data.order - b.data.order,
 );
 const names = { project: 'Project', artifact: 'Artifact', skill: 'Skill', story: 'Story' };
@@ -17,20 +16,25 @@ const filters = [
     id: t,
     label: names[t] === 'Story' ? 'Stories' : `${names[t]}s`,
     count: entries.filter((e) => e.data.type === t).length,
-  })),
+  })).filter((f) => f.count > 0),
 ];
 // Play comes first when an entry has it; the other links follow.
 const linksFor = (e: (typeof entries)[number]) => {
   const play = playLink(e);
+  const cs = caseStudyHref(e);
   const rest = e.data.links.filter((l) => l !== play);
-  return [...(play ? [{ label: 'Play it', href: play.href }] : []), ...rest];
+  return [
+    ...(cs ? [{ label: 'Read the case study', href: cs }] : []),
+    ...(play ? [{ label: 'Play it', href: play.href }] : []),
+    ...rest,
+  ];
 };
 ---
-<Base title="Work" description="Everything Wamiq Mushtaq has made: projects, playable apps, Claude skills and stories.">
+<Base title="Work" description="Everything Wamiq Mushtaq has made: projects, playable apps and Claude skills.">
   <section class="head" aria-labelledby="archive-title">
     <p class="kicker">Archive</p>
     <h1 id="archive-title">Everything I have made</h1>
-    <p class="lede">Projects, playable artifacts, Claude skills and stories. One list, one format.</p>
+    <p class="lede">Projects, playable apps and Claude skills. One list, one format.</p>
   </section>
 
   <div class="filters" role="group" aria-label="Filter by type" hidden>
@@ -53,9 +57,7 @@ const linksFor = (e: (typeof entries)[number]) => {
           <h2 id={`a-${e.id}`}>{e.data.title}</h2>
           <p class="sum">{e.data.summary}</p>
           <div class="links">
-            {e.data.type === 'story'
-              ? <span class="soon">Reader coming soon</span>
-              : linksFor(e).map((l) => <a href={l.href}>{l.label} <span aria-hidden="true">→</span></a>)}
+            {linksFor(e).map((l) => <a href={l.href}>{l.label} <span aria-hidden="true">→</span></a>)}
           </div>
         </article>
       </li>
@@ -129,7 +131,6 @@ const linksFor = (e: (typeof entries)[number]) => {
   .sum { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
   .links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: auto; }
   .links a { font-family: var(--font-mono); font-size: 14px; padding: 8px 0; }
-  .soon { font-family: var(--font-mono); font-size: 14px; color: var(--label); padding: 8px 0; }
 
   @media (max-width: 560px) { .head { padding-top: 40px; } .list { grid-template-columns: 1fr; } }
 </style>

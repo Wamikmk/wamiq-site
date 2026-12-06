@@ -23,7 +23,7 @@ const counts = [
   { value: apps.length, label: 'live apps' },
   { value: skills.length, label: 'open Claude skills' },
   { value: stories.length, label: 'serial stories' },
-];
+].filter((c) => c.value > 0);
 ---
 <Base>
   <section class="hero" aria-labelledby="hero-title">
@@ -97,7 +97,7 @@ const counts = [
     </div>
   </section>
 
-  <section id="writing" class="section" aria-labelledby="writing-title">
+  {stories.length > 0 && <section id="writing" class="section" aria-labelledby="writing-title">
     <SectionHead num="05" label="Writing" title="Stories, told in sessions" id="writing-title" />
     <div class="grid stories">
       {stories.map((e) => (
@@ -105,11 +105,11 @@ const counts = [
           <span class="chip chip-story">{e.data.meta}</span>
           <h3>{e.data.title}</h3>
           <p>{e.data.summary}</p>
-          <p class="soon">Reader coming soon</p>
+          <a class="read" href={e.data.links[0].href}>Start reading <span aria-hidden="true">→</span></a>
         </article>
       ))}
     </div>
-  </section>
+  </section>}
 
   <section id="about" class="about" aria-labelledby="about-title">
     <h2 id="about-title">About</h2>
@@ -203,7 +203,7 @@ const counts = [
   .story { background: var(--sunk); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; }
   .story h3 { font-style: italic; font-size: 28px; font-weight: 500; margin: 14px 0 8px; }
   .story p { margin: 0; font-size: 16px; color: var(--ink-soft); }
-  .story .soon { font-family: var(--font-mono); font-size: 14px; color: var(--label); margin-top: 16px; }
+  .story .read { font-family: var(--font-mono); font-size: 14px; margin-top: 16px; }
   .soft { margin: 0; font-size: 16px; color: var(--ink-soft); }
 
   @media (max-width: 560px) {

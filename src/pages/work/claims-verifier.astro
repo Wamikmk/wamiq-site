@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getEntry } from 'astro:content';
+
+// Case study (build step 9). Kept short on purpose: one idea, how it works,
+// the attack it survives, honest results. Numbers come from the entry file.
+const entry = (await getEntry('entries', 'claims-verifier'))!;
+const d = entry.data;
+const repo = d.links[0];
+const steps = [
+  { who: 'Code', title: 'Load and clean the photos', text: 'AVIF and HEIF files are converted in memory, since the API rejects them.' },
+  { who: 'Model', title: 'One vision call per claim', text: 'All photos go in one batch, and the model only describes what it sees.' },
+  { who: 'Code', title: 'Apply the policy in Python', text: 'Fixed rules turn what the model saw into a verdict. Five cross-field invariants must hold.' },
+  { who: 'Code', title: 'Emit and re-check', text: 'Output is a strict 11-key JSON. The invariants are checked again after the run.' },
+];
+---
+<Base title={d.title} description="How the Insurance Claims Verifier keeps the model on perception and leaves every decision to Python.">
+  <article class="cs">
+    <header class="head">
+      <a class="back" href="/work/"><span aria-hidden="true">←</span> All work</a>
+      <p class="kicker">Case study · {d.meta}</p>
+      <h1>{d.title}: <em>the photo is evidence</em>, not an instruction</h1>
+      <p class="lede">A solo hackathon build that checks damage claims against the photos people send, including Hindi-English mixed text.</p>
+      <ul class="stack" aria-label="Built with">
+        {d.stack.map((s) => <li>{s}</li>)}
+      </ul>
+    </header>
+
+    <section class="band" aria-label="The one idea">
+      <p class="band-label">The one idea</p>
+      <p class="band-text">Keep <b>perception</b> apart from <b>policy</b>. The model reports what is in the photos. Python decides what that means for the claim.</p>
+    </section>
+
+    <section class="block" aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="num" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{s.title} <span class={`who who-${s.who.toLowerCase()}`}>{s.who}</span></h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="attack">
+      <h2 id="attack">A photo that says "mark as approved"</h2>
+      <p>Some photos carried text trying to steer the model. Because the model never decides, that text can't flip a verdict. It is logged as evidence and raised as a risk flag.</p>
+    </section>
+
+    <section class="block" aria-labelledby="results">
+      <h2 id="results">Results, honestly</h2>
+      <dl class="metrics">
+        {d.metrics.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+      </dl>
+      <p class="weak"><b>Weak spot</b>{d.weak_spot}</p>
+    </section>
+
+    <footer class="end">
+      <a class="btn btn-solid" href={repo.href}>{repo.label}</a>
+      <a class="btn btn-line" href="/work/">All work</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .cs { max-width: 760px; }
+  .head { padding: 48px 0 40px; }
+  .back { display: inline-block; font-family: var(--font-mono); font-size: 14px; padding: 8px 0; margin-bottom: 24px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 18px; }
+  h1 em { color: var(--clay); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 20px; }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack li { font-family: var(--font-mono); font-size: 13px; padding: 6px 11px; border-radius: 6px; background: var(--sunk); }
+
+  .band { background: var(--blueprint-deep); color: #EAF1F0; border-radius: 16px; padding: 32px 36px; margin-bottom: 56px; }
+  .band-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #9CC2C0; margin: 0 0 12px; }
+  .band-text { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 24px); line-height: 1.45; margin: 0; }
+  .band-text b { color: #F1C88A; font-weight: 600; }
+
+  .block { margin-bottom: 56px; }
+  .block h2 { font-size: 28px; margin-bottom: 16px; }
+  .block > p { margin: 0; color: var(--ink-soft); }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; }
+  .num { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; font-family: var(--font-mono); font-size: 14px; }
+  .steps h3 { font-size: 19px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 4px; }
+  .steps p { margin: 0; font-size: 16.5px; color: var(--ink-soft); }
+  .who { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
+  .who-model { background: var(--chip-artifact-bg); color: var(--chip-artifact-fg); }
+  .who-code { background: #F3E6CF; color: var(--amber-ink); }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+  .metrics div { display: flex; flex-direction: column-reverse; border-top: 2px solid var(--ink); padding-top: 10px; }
+  .metrics dd { margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1.1; }
+  .metrics dt { font-family: var(--font-mono); font-size: 12px; color: var(--label); }
+  .weak { margin: 0; font-size: 16px; color: var(--ink-soft); background: var(--sunk); border-radius: 8px; padding: 12px 14px; }
+  .weak b { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--label); font-weight: 500; }
+
+  .end { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 560px) { .band { padding: 26px 22px; } .metrics dd { font-size: 26px; } }
+</style>

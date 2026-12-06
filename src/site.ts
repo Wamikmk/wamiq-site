@@ -12,6 +12,5 @@ export const site = {
 export const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/work/?type=artifact,skill', label: 'Lab' },
-  { href: '/writing/', label: 'Writing' },
   { href: '/#about', label: 'About' },
 ];

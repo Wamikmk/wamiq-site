@@ -1,10 +1,11 @@
 ---
-import type { Entry } from '../lib/entries';
+import { caseStudyHref, type Entry } from '../lib/entries';
 interface Props { entry: Entry }
 const { entry } = Astro.props;
 const d = entry.data;
-// The first link is the main one. Case study links arrive with build step 9.
-const main = d.links[0];
+// The case study is the main link when there is one; otherwise the first link.
+const cs = caseStudyHref(entry);
+const main = cs ? { label: 'Read the case study', href: cs } : d.links[0];
 ---
 <article class="project card" aria-labelledby={`p-${entry.id}`}>
   <div class="top">

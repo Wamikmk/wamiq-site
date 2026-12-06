@@ -4,10 +4,22 @@ export type Entry = CollectionEntry<'entries'>;
 
 const byOrder = (a: Entry, b: Entry) => a.data.order - b.data.order;
 
-/** All entries of one type, in their set order. */
-export async function entriesOf(type: Entry['data']['type']) {
-  return (await getCollection('entries', (e) => e.data.type === type)).sort(byOrder);
+/**
+ * Shown on the site. A story stays hidden until it has a reader link,
+ * so visitors never meet a dead end ("keep it simple", Dec 6).
+ */
+export const isShown = (e: Entry) => e.data.type !== 'story' || e.data.links.length > 0;
+
+/** All shown entries, or all shown entries of one type, in their set order. */
+export async function shownEntries() {
+  return (await getCollection('entries', isShown)).sort(byOrder);
 }
+export async function entriesOf(type: Entry['data']['type']) {
+  return (await getCollection('entries', (e) => e.data.type === type && isShown(e))).sort(byOrder);
+}
+
+/** Where an entry's main button goes: its case study when it has one. */
+export const caseStudyHref = (e: Entry) => (e.data.case_study ? `/work/${e.id}/` : undefined);
 
 /** The link a visitor can play with, if the entry has one. */
 export const playLink = (e: Entry) => e.data.links.find((l) => l.label === 'Play');
