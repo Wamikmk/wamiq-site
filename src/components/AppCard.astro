@@ -1,0 +1,21 @@
+---
+import { playLink, type Entry } from '../lib/entries';
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const play = playLink(entry)!;
+---
+<a class="app card" href={play.href}>
+  <span class="chip chip-artifact">Live app</span>
+  <span class="title">{entry.data.title}</span>
+  <span class="summary">{entry.data.summary}</span>
+  <span class="go">Play <span aria-hidden="true">→</span></span>
+</a>
+
+<style>
+  .app { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); transition: border-color .15s; }
+  .app:hover { color: var(--ink); border-color: var(--blueprint); }
+  .title { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-top: 6px; }
+  .summary { font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+  .go { font-family: var(--font-mono); font-size: 14px; color: var(--blueprint-deep); margin-top: auto; padding-top: 8px; }
+  .app:hover .go { color: var(--clay); }
+</style>

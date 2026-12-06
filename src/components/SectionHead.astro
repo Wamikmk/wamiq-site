@@ -1,0 +1,16 @@
+---
+interface Props { num: string; label: string; title: string; id: string; more?: { href: string; label: string } }
+const { num, label, title, id, more } = Astro.props;
+---
+<p class="kicker"><span class="num">{num}</span> · {label}</p>
+<div class="head">
+  <h2 id={id}>{title}</h2>
+  {more && <a class="more" href={more.href}>{more.label} →</a>}
+</div>
+<slot />
+
+<style>
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 0 0 8px; }
+  h2 { font-size: 32px; margin-right: auto; }
+  .more { font-family: var(--font-mono); font-size: 14px; padding: 10px 0; }
+</style>

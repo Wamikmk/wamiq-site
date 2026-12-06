@@ -1,16 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import AppCard from '../components/AppCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import { site } from '../site';
-// Skeleton home (build step 3). Sections arrive in steps 6 and 7:
-// Try it live, Selected work, Bug notebook, Lab and skills, Writing.
+import { entriesOf, liveApps, featuredProjects } from '../lib/entries';
+
+// Home, top half (build step 6). Every number and card comes from src/content.
+// The bottom half (bug notebook, Lab, Writing) arrives in step 7.
+const [projects, apps, skills, stories, featured] = await Promise.all([
+  entriesOf('project'), liveApps(), entriesOf('skill'), entriesOf('story'), featuredProjects(),
+]);
+const counts = [
+  { value: projects.length, label: 'projects' },
+  { value: apps.length, label: 'live apps' },
+  { value: skills.length, label: 'open Claude skills' },
+  { value: stories.length, label: 'serial stories' },
+];
 ---
 <Base>
   <section class="hero" aria-labelledby="hero-title">
-    <p class="kicker">{site.role}</p>
+    <p class="kicker hero-kicker">{site.role}</p>
     <h1 id="hero-title">I build AI systems where the <em>model observes</em> and the code decides.</h1>
     <p class="lede">I'm {site.name}. I build LLM systems, plus apps that teach hard ideas by letting you play with them. I write down what broke along the way.</p>
+    <dl class="counts">
+      {counts.map((c) => (
+        <div><dt>{c.label}</dt><dd>{c.value}</dd></div>
+      ))}
+    </dl>
     <div class="actions">
       <a class="btn btn-solid" href="/work/">See the work</a>
+      <a class="btn btn-line" href="#live">Try the live apps</a>
     </div>
   </section>
 
@@ -19,9 +39,25 @@ import { site } from '../site';
     <p class="band-text">The model <b>observes</b>: it reads, extracts and describes. Plain Python <b>decides</b>: rules, invariants, thresholds. That split makes every result testable and every failure findable.</p>
   </section>
 
+  <section id="live" class="section" aria-labelledby="live-title">
+    <SectionHead num="01" label="Try it live" title="Hard ideas you can play with" id="live-title">
+      <p class="section-lede">Each app teaches one idea by letting you poke at it. No sign-up.</p>
+    </SectionHead>
+    <div class="grid apps">
+      {apps.map((e) => <AppCard entry={e} />)}
+    </div>
+  </section>
+
+  <section id="work" class="section" aria-labelledby="work-title">
+    <SectionHead num="02" label="Selected work" title="Every project shows its weak spot" id="work-title" more={{ href: '/work/', label: 'All work' }} />
+    <div class="grid work">
+      {featured.map((e) => <ProjectCard entry={e} />)}
+    </div>
+  </section>
+
   <section id="about" class="about" aria-labelledby="about-title">
     <h2 id="about-title">About</h2>
-    <div class="grid">
+    <div class="grid about-grid">
       <div class="card">
         <p class="mono-label">Now · Syngenta, Pune</p>
         <p class="strong">Data and AI intern</p>
@@ -38,10 +74,16 @@ import { site } from '../site';
 
 <style>
   .hero { padding: 88px 0 56px; }
-  .hero .kicker { letter-spacing: .22em; margin-bottom: 22px; }
+  .hero-kicker { letter-spacing: .22em; margin-bottom: 22px; }
   .hero h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.06; letter-spacing: -.015em; max-width: 16ch; margin-bottom: 26px; }
   .hero h1 em { color: var(--clay); }
   .lede { font-size: 21px; line-height: 1.55; color: var(--ink-soft); margin: 0; max-width: 58ch; }
+
+  .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 36px 0 0; max-width: 760px; }
+  .counts div { display: flex; flex-direction: column-reverse; border-top: 2px solid var(--ink); padding-top: 10px; }
+  .counts dd { margin: 0; font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1.1; }
+  .counts dt { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--label); }
+
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 
   .band { background: var(--blueprint-deep); color: #EAF1F0; border-radius: 16px; padding: 36px 40px; margin-bottom: 88px; }
@@ -49,10 +91,19 @@ import { site } from '../site';
   .band-text { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); line-height: 1.45; margin: 0; max-width: 46ch; }
   .band-text b { color: #F1C88A; font-weight: 600; }
 
+  .grid { display: grid; gap: 20px; }
+  .apps { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .work { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 24px; }
+
+  .about { border-top: 1px solid var(--line); padding: 56px 0 72px; }
   .about h2 { font-size: 32px; margin-bottom: 24px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .about-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
   .strong { margin: 0 0 6px; font-weight: 600; }
   .soft { margin: 0; font-size: 16px; color: var(--ink-soft); }
 
-  @media (max-width: 560px) { .band { padding: 28px 24px; } }
+  @media (max-width: 560px) {
+    .hero { padding-top: 56px; }
+    .band { padding: 28px 24px; }
+    .work { grid-template-columns: 1fr; }
+  }
 </style>
