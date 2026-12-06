@@ -1,0 +1,16 @@
+---
+import { site } from '../site';
+---
+<footer class="site-footer">
+  <div class="wrap row">
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+    <a href={site.github}>GitHub</a>
+    <a href={site.linkedin}>LinkedIn</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--line); margin-top: 88px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 28px; padding-bottom: 40px; font-family: var(--font-mono); font-size: 15px; }
+  .row a { padding: 8px 0; }
+</style>

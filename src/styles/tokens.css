@@ -1,0 +1,43 @@
+/* Warm paper design tokens (from the v1 design decisions). */
+:root {
+  /* Surfaces */
+  --paper: #F6F4EF;
+  --panel: #FFFFFF;
+  --sunk: #EFEBE3;
+  --line: #DCD8CF;
+
+  /* Ink */
+  --ink: #1B2A30;
+  --ink-soft: #45585F;
+  --label: #5E6C70;
+
+  /* Accents */
+  --blueprint: #2C5D69;
+  --blueprint-deep: #1E4650;
+  --amber-ink: #96611A;
+  --clay: #B5562E;
+
+  /* Type chips: background / text */
+  --chip-project-bg: #F6E2D8;  --chip-project-fg: #8A3E1F;
+  --chip-artifact-bg: #DBE8E9; --chip-artifact-fg: #1E4650;
+  --chip-skill-bg: #E8E7D3;    --chip-skill-fg: #4E4A26;
+  --chip-story-bg: #EADFEE;    --chip-story-fg: #4F3359;
+
+  /* Fonts */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Source Serif 4', 'Iowan Old Style', Palatino, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Layout */
+  --measure: 1080px;
+  --gutter: 28px;
+  --radius: 14px;
+}
+
+/* Night theme for the story reader. */
+[data-theme='night'] {
+  --paper: #15191B;
+  --panel: #1C2225;
+  --line: #2E373A;
+  --ink: #E7E3DA;
+}

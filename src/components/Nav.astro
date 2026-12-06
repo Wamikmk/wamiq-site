@@ -1,0 +1,21 @@
+---
+import { site, nav } from '../site';
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <nav aria-label="Main" class="wrap bar">
+    <a href="/" class="logo">{site.name}<span class="dot">.</span></a>
+    {nav.map((item) => (
+      <a href={item.href} class="link" aria-current={path === item.href ? 'page' : undefined}>{item.label}</a>
+    ))}
+  </nav>
+</header>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--line); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 18px; padding-bottom: 18px; }
+  .logo { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-decoration: none; color: var(--ink); margin-right: auto; }
+  .dot { color: var(--clay); }
+  .link { font-family: var(--font-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: 10px 0; }
+  .link[aria-current='page'] { color: var(--clay); }
+</style>
