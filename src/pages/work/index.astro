@@ -1,16 +1,135 @@
 ---
 import Base from '../../layouts/Base.astro';
-// Placeholder page so the nav has no dead links. Real page arrives in build step 8.
+import { getCollection } from 'astro:content';
+import { playLink } from '../../lib/entries';
+
+// Archive (build step 8): every entry in one list, filtered by type.
+// Without JavaScript the full list shows and the filter buttons stay hidden.
+// /work/?type=artifact,skill is the Lab preset used by the nav.
+const typeOrder = { project: 0, artifact: 1, skill: 2, story: 3 } as const;
+const entries = (await getCollection('entries')).sort(
+  (a, b) => typeOrder[a.data.type] - typeOrder[b.data.type] || a.data.order - b.data.order,
+);
+const names = { project: 'Project', artifact: 'Artifact', skill: 'Skill', story: 'Story' };
+const filters = [
+  { id: 'all', label: 'All', count: entries.length },
+  ...(['project', 'artifact', 'skill', 'story'] as const).map((t) => ({
+    id: t,
+    label: names[t] === 'Story' ? 'Stories' : `${names[t]}s`,
+    count: entries.filter((e) => e.data.type === t).length,
+  })),
+];
+// Play comes first when an entry has it; the other links follow.
+const linksFor = (e: (typeof entries)[number]) => {
+  const play = playLink(e);
+  const rest = e.data.links.filter((l) => l !== play);
+  return [...(play ? [{ label: 'Play it', href: play.href }] : []), ...rest];
+};
 ---
-<Base title="Work">
-  <section class="stub">
-    <h1>Work</h1>
-    <p>This page is being built.</p>
-    <a href="/">Back home</a>
+<Base title="Work" description="Everything Wamiq Mushtaq has made: projects, playable apps, Claude skills and stories.">
+  <section class="head" aria-labelledby="archive-title">
+    <p class="kicker">Archive</p>
+    <h1 id="archive-title">Everything I have made</h1>
+    <p class="lede">Projects, playable artifacts, Claude skills and stories. One list, one format.</p>
   </section>
+
+  <div class="filters" role="group" aria-label="Filter by type" hidden>
+    {filters.map((f) => (
+      <button type="button" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>
+        {f.label} <span class="n">{f.count}</span>
+      </button>
+    ))}
+  </div>
+  <p class="status" aria-live="polite"></p>
+
+  <ul class="list">
+    {entries.map((e) => (
+      <li data-type={e.data.type}>
+        <article class="card item" aria-labelledby={`a-${e.id}`}>
+          <div class="top">
+            <span class={`chip chip-${e.data.type}`}>{names[e.data.type]}</span>
+            <span class="meta">{e.data.meta}</span>
+          </div>
+          <h2 id={`a-${e.id}`}>{e.data.title}</h2>
+          <p class="sum">{e.data.summary}</p>
+          <div class="links">
+            {e.data.type === 'story'
+              ? <span class="soon">Reader coming soon</span>
+              : linksFor(e).map((l) => <a href={l.href}>{l.label} <span aria-hidden="true">→</span></a>)}
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
 </Base>
 
+<script>
+  const group = document.querySelector<HTMLElement>('.filters')!;
+  const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+  const items = [...document.querySelectorAll<HTMLElement>('.list > li')];
+  const status = document.querySelector<HTMLElement>('.status')!;
+  const types = ['project', 'artifact', 'skill', 'story'];
+
+  function show(selected: string[], push: boolean) {
+    const all = selected.length === 0;
+    let shown = 0;
+    for (const li of items) {
+      const on = all || selected.includes(li.dataset.type!);
+      li.hidden = !on;
+      if (on) shown++;
+    }
+    for (const b of buttons) {
+      const id = b.dataset.filter!;
+      b.setAttribute('aria-pressed', String(all ? id === 'all' : selected.includes(id)));
+    }
+    status.textContent = `Showing ${shown} of ${items.length}`;
+    if (push) {
+      const url = new URL(location.href);
+      if (all) url.searchParams.delete('type'); else url.searchParams.set('type', selected.join(','));
+      history.replaceState(null, '', url);
+    }
+  }
+
+  const fromUrl = (new URLSearchParams(location.search).get('type') ?? '')
+    .split(',').filter((t) => types.includes(t));
+  group.hidden = false;
+  show(fromUrl, false);
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const id = b.dataset.filter!;
+      show(id === 'all' ? [] : [id], true);
+    });
+  }
+</script>
+
 <style>
-  .stub { padding: 88px 0; }
-  .stub h1 { font-size: 48px; margin-bottom: 12px; }
+  .head { padding: 64px 0 0; }
+  .head .kicker { letter-spacing: .22em; margin-bottom: 16px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; margin-bottom: 14px; }
+  .lede { font-size: 20px; color: var(--ink-soft); margin: 0 0 32px; max-width: 56ch; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+  .filters[hidden] { display: none; }
+  .filters button {
+    min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 13.5px;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  }
+  .filters button:hover { border-color: var(--blueprint); }
+  .filters button[aria-pressed='true'] { background: var(--blueprint-deep); color: var(--paper); border-color: var(--blueprint-deep); }
+  .n { opacity: .7; }
+  .status { font-family: var(--font-mono); font-size: 12px; color: var(--label); margin: 0 0 20px; min-height: 1.2em; }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .list > li[hidden] { display: none; }
+  .item { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .meta { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--label); }
+  .item h2 { font-size: 21px; line-height: 1.25; }
+  .sum { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: auto; }
+  .links a { font-family: var(--font-mono); font-size: 14px; padding: 8px 0; }
+  .soon { font-family: var(--font-mono); font-size: 14px; color: var(--label); padding: 8px 0; }
+
+  @media (max-width: 560px) { .head { padding-top: 40px; } .list { grid-template-columns: 1fr; } }
 </style>
