@@ -22,14 +22,14 @@ const counts = [
   { value: projects.length, label: 'projects' },
   { value: apps.length, label: 'live apps' },
   { value: skills.length, label: 'open Claude skills' },
-  { value: stories.length, label: 'serial stories' },
+  { value: stories.length, label: 'stories' },
 ].filter((c) => c.value > 0);
 ---
 <Base>
   <section class="hero" aria-labelledby="hero-title">
     <p class="kicker hero-kicker">{site.role}</p>
     <h1 id="hero-title">I build AI systems where the <em>model observes</em> and the code decides.</h1>
-    <p class="lede">I'm {site.name}. I build LLM systems, plus apps that teach hard ideas by letting you play with them. I write down what broke along the way.</p>
+    <p class="lede">I'm {site.name}. I like slow, careful work: LLM systems that can be tested, and small apps that teach one hard idea by letting you play with it. When something breaks, I write down why.</p>
     <dl class="counts">
       {counts.map((c) => (
         <div><dt>{c.label}</dt><dd>{c.value}</dd></div>
@@ -98,7 +98,7 @@ const counts = [
   </section>
 
   {stories.length > 0 && <section id="writing" class="section" aria-labelledby="writing-title">
-    <SectionHead num="05" label="Writing" title="Stories, told in sessions" id="writing-title" />
+    <SectionHead num="05" label="Writing" title="Quiet fiction, told in parts" id="writing-title" />
     <div class="grid stories">
       {stories.map((e) => (
         <article class="story">

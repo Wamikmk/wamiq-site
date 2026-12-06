@@ -2,7 +2,7 @@
 export const interests = [
   'LLM systems where the model observes and the code decides.',
   'Apps that teach hard ideas through play.',
-  'Serial fiction, told in sessions.',
+  'Quiet fiction, told in parts.',
 ];
 
 export const stack = [

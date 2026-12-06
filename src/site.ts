@@ -3,7 +3,7 @@ export const site = {
   name: 'Wamiq Mushtaq',
   role: 'Data and AI Intern · Syngenta, Pune',
   description:
-    'Wamiq Mushtaq builds LLM systems where the model observes and the code decides, plus apps that teach hard ideas by letting you play with them.',
+    'Wamiq Mushtaq likes slow, careful work: LLM systems that can be tested, and small apps that teach one hard idea through play.',
   email: 'wamikmk@gmail.com',
   github: 'https://github.com/Wamikmk',
   linkedin: 'https://www.linkedin.com/in/wamiq-mushtaq-079a07242/',
