@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { inlineCode } from '../lib/inline';
+interface Props { bug: CollectionEntry<'bugs'> }
+const d = Astro.props.bug.data;
+const rows = [
+  { key: 'Symptom', text: d.symptom, tone: 'bad' },
+  { key: 'Cause', text: d.cause, tone: 'bad' },
+  { key: 'Fix', text: d.fix, tone: 'fix' },
+  { key: 'Lesson', text: d.lesson, tone: 'lesson' },
+];
+---
+<article class="bug card">
+  <h3 class="where">{d.project} · {d.title}</h3>
+  <dl class="rows">
+    {rows.map((r) => (
+      <div><dt class={r.tone}>{r.key}</dt><dd set:html={inlineCode(r.text)} /></div>
+    ))}
+  </dl>
+</article>
+
+<style>
+  .where { font-family: var(--font-mono); font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--label); margin: 0 0 14px; }
+  .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 24px; margin: 0; font-size: 15.5px; line-height: 1.5; }
+  dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+  dd { margin: 0; }
+  .bad { color: var(--chip-project-fg); }
+  .fix { color: var(--blueprint-deep); }
+  .lesson { color: var(--amber-ink); }
+  dd :global(code) { font-family: var(--font-mono); font-size: .88em; background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+</style>

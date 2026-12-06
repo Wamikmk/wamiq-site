@@ -4,13 +4,20 @@ import SectionHead from '../components/SectionHead.astro';
 import AppCard from '../components/AppCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { site } from '../site';
+import BugCard from '../components/BugCard.astro';
+import { getCollection } from 'astro:content';
 import { entriesOf, liveApps, featuredProjects } from '../lib/entries';
+import { interests, stack, playbooks } from '../data/profile';
 
-// Home, top half (build step 6). Every number and card comes from src/content.
-// The bottom half (bug notebook, Lab, Writing) arrives in step 7.
-const [projects, apps, skills, stories, featured] = await Promise.all([
+// Home (build steps 6 and 7). Every number and card comes from src/content
+// or src/data, so adding an entry never means editing this page.
+const [projects, apps, skills, stories, featured, artifacts, bugs] = await Promise.all([
   entriesOf('project'), liveApps(), entriesOf('skill'), entriesOf('story'), featuredProjects(),
+  entriesOf('artifact'), getCollection('bugs'),
 ]);
+bugs.sort((a, b) => a.data.order - b.data.order);
+// Guides: artifacts without a Play link (today, Book of Artifacts).
+const guides = artifacts.filter((e) => !e.data.links.some((l) => l.label === 'Play'));
 const counts = [
   { value: projects.length, label: 'projects' },
   { value: apps.length, label: 'live apps' },
@@ -55,6 +62,55 @@ const counts = [
     </div>
   </section>
 
+  <section id="bugs" class="section" aria-labelledby="bugs-title">
+    <SectionHead num="03" label="Bug notebook" title="Bugs I shipped, found and fixed" id="bugs-title">
+      <p class="section-lede">Every bug gets four lines: symptom, cause, fix, lesson. The lesson is the part I keep.</p>
+    </SectionHead>
+    <div class="grid bugs">
+      {bugs.map((b) => <BugCard bug={b} />)}
+    </div>
+  </section>
+
+  <section id="lab" class="section" aria-labelledby="lab-title">
+    <SectionHead num="04" label="Lab and skills" title="Claude skills I built and use" id="lab-title" />
+    <div class="grid lab">
+      <div class="card">
+        <span class="chip chip-skill">Claude skills · open source</span>
+        <p class="lab-lede">Slash commands that teach, test and track progress.</p>
+        <ul class="skills">
+          {skills.map((e) => (
+            <li><a href={e.data.links[0].href}><code>{e.data.title}</code> <span>· {e.data.summary.replace(/\.$/, '').replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}</span></a></li>
+          ))}
+        </ul>
+        {guides.map((g) => (
+          <a class="more-link" href={g.data.links[0].href}>{g.data.summary.replace(/\.$/, '')}: {g.data.title} <span aria-hidden="true">→</span></a>
+        ))}
+      </div>
+      <div class="card">
+        <span class="chip chip-project">How I work</span>
+        <ul class="books">
+          {playbooks.map((p) => (
+            <li><a href={p.href}><span class="book-title">{p.title}</span><span class="book-sum">{p.summary}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing" class="section" aria-labelledby="writing-title">
+    <SectionHead num="05" label="Writing" title="Stories, told in sessions" id="writing-title" />
+    <div class="grid stories">
+      {stories.map((e) => (
+        <article class="story">
+          <span class="chip chip-story">{e.data.meta}</span>
+          <h3>{e.data.title}</h3>
+          <p>{e.data.summary}</p>
+          <p class="soon">Reader coming soon</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
   <section id="about" class="about" aria-labelledby="about-title">
     <h2 id="about-title">About</h2>
     <div class="grid about-grid">
@@ -68,6 +124,26 @@ const counts = [
         <p class="strong">BSc in Data Science and Programming</p>
         <p class="soft">Completed. Now finishing the BS in Data Science and Applications.</p>
       </div>
+      <div class="card">
+        <p class="mono-label">Interests</p>
+        <ul class="interests">
+          {interests.map((i) => <li>{i}</li>)}
+        </ul>
+      </div>
+      <div class="card">
+        <p class="mono-label">Stack</p>
+        <ul class="stack" aria-label="Tools I use">
+          {stack.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="contact" class="hello">Say hello</h2>
+    <p class="soft hello-lede">Want to talk about a build, a bug or a story?</p>
+    <div class="contact">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.github}>{site.github.replace('https://', '')}</a>
+      <a href={site.linkedin}>LinkedIn</a>
     </div>
   </section>
 </Base>
@@ -99,11 +175,40 @@ const counts = [
   .about h2 { font-size: 32px; margin-bottom: 24px; }
   .about-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
   .strong { margin: 0 0 6px; font-weight: 600; }
+  .interests { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack li { font-family: var(--font-mono); font-size: 13px; line-height: 1.4; padding: 6px 11px; border-radius: 6px; background: var(--sunk); }
+  .hello { font-size: 32px; margin: 56px 0 12px; }
+  .hello-lede { margin-bottom: 22px; max-width: 56ch; }
+  .contact { display: flex; flex-wrap: wrap; gap: 12px 28px; font-family: var(--font-mono); font-size: 15px; }
+  .contact a { padding: 8px 0; }
+
+  .bugs { gap: 16px; margin-top: 24px; }
+  .lab { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 24px; }
+  .lab-lede { margin: 12px 0; font-size: 16px; color: var(--ink-soft); }
+  .skills, .books { list-style: none; margin: 0; padding: 0; }
+  .skills a { display: block; padding: 8px 0; border-top: 1px dashed var(--line); text-decoration: none; color: var(--ink); font-size: 15px; line-height: 1.4; }
+  .skills code { font-family: var(--font-mono); font-weight: 600; color: var(--blueprint-deep); }
+  .skills span { color: var(--ink-soft); }
+  .skills a:hover code { color: var(--clay); }
+  .more-link { display: inline-block; font-family: var(--font-mono); font-size: 14px; margin-top: 14px; padding: 8px 0; }
+  .books li + li { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+  .books li:first-child { margin-top: 14px; }
+  .books a { display: block; text-decoration: none; color: var(--ink); }
+  .book-title { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+  .book-sum { display: block; font-size: 16px; color: var(--ink-soft); }
+  .books a:hover .book-title { color: var(--clay); }
+
+  .stories { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 24px; }
+  .story { background: var(--sunk); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; }
+  .story h3 { font-style: italic; font-size: 28px; font-weight: 500; margin: 14px 0 8px; }
+  .story p { margin: 0; font-size: 16px; color: var(--ink-soft); }
+  .story .soon { font-family: var(--font-mono); font-size: 14px; color: var(--label); margin-top: 16px; }
   .soft { margin: 0; font-size: 16px; color: var(--ink-soft); }
 
   @media (max-width: 560px) {
     .hero { padding-top: 56px; }
     .band { padding: 28px 24px; }
-    .work { grid-template-columns: 1fr; }
+    .work, .lab, .stories { grid-template-columns: 1fr; }
   }
 </style>
